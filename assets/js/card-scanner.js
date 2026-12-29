@@ -42,12 +42,23 @@
         var css = [
             '.vcs-modal-wide { max-width: min(96vw, 1440px) !important; }',
             '.vcs-raw-text { font-size: 13.5px !important; line-height: 1.55 !important; padding: 10px 12px !important; min-height: 165px; max-height: 440px; overflow-y: auto; background: #ffffff; }',
-            '.vcs-preview-box { position: relative; background: #111827; border-radius: 8px; overflow: hidden; min-height: 220px; display: flex; align-items: center; justify-content: center; border: 2px dashed #ced4da; }',
-            '.vcs-preview-box.vcs-preview-sm { min-height: 155px; }',
+            '.vcs-preview-box { position: relative; background: #111827; border-radius: 8px; overflow: hidden; min-height: 200px; display: flex; align-items: center; justify-content: center; border: 2px dashed #ced4da; }',
+            '.vcs-preview-box.vcs-preview-sm { min-height: 120px; }',
             '.vcs-preview-box.vcs-dragover { border-color: #0d6efd; background: #1e293b; }',
-            '.vcs-preview-box video, .vcs-preview-box canvas { width: auto; height: auto; max-width: 100%; max-height: 300px; object-fit: contain; flex: 0 0 auto; display: block; margin: 0 auto; }',
-            '.vcs-preview-box.vcs-preview-sm canvas { max-height: 205px; }',
-            '.vcs-side-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; background: #f8fafc; }',
+            '.vcs-preview-box video, .vcs-preview-box canvas { width: auto; height: auto; max-width: 100%; max-height: 280px; object-fit: contain; flex: 0 0 auto; display: block; margin: 0 auto; }',
+            '.vcs-preview-box.vcs-preview-sm canvas { max-height: 175px; }',
+            '.vcs-side-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; background: #f8fafc; }',
+            '.vcs-side-actions-bar { display: flex; gap: 6px; margin-bottom: 8px; }',
+            '.vcs-side-actions-bar .btn { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; font-weight: 500; }',
+            '.vcs-crop-stage { position: relative; background: #0f172a; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 280px; max-height: 60vh; touch-action: none; user-select: none; -webkit-user-select: none; }',
+            '.vcs-crop-wrap { position: relative; display: inline-block; max-width: 100%; max-height: 58vh; touch-action: none; }',
+            '.vcs-crop-wrap canvas { display: block; max-width: 100%; max-height: 58vh; width: auto; height: auto; }',
+            '.vcs-crop-box { position: absolute; border: 2px solid #3b82f6; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58); cursor: move; touch-action: none; box-sizing: border-box; }',
+            '.vcs-crop-handle { position: absolute; width: 26px; height: 26px; background: #ffffff; border: 3px solid #2563eb; border-radius: 50%; touch-action: none; z-index: 3; }',
+            '.vcs-crop-handle[data-dir="nw"] { left: -13px; top: -13px; cursor: nwse-resize; }',
+            '.vcs-crop-handle[data-dir="ne"] { right: -13px; top: -13px; cursor: nesw-resize; }',
+            '.vcs-crop-handle[data-dir="sw"] { left: -13px; bottom: -13px; cursor: nesw-resize; }',
+            '.vcs-crop-handle[data-dir="se"] { right: -13px; bottom: -13px; cursor: nwse-resize; }',
             '.vcs-thumb-pair { display: flex; gap: 6px; width: 100%; align-items: center; justify-content: center; }',
             '.vcs-thumb-pair img { max-width: 48%; max-height: 145px; }',
             '.vcs-card-guide { position: absolute; inset: 12% 8%; border: 2px dashed rgba(255, 255, 255, 0.75); border-radius: 8px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.25); }',
@@ -152,6 +163,42 @@
             '        </div>',
             '        <div class="alert alert-warning py-2 px-3 fs-12 d-none mb-3" id="vcsAlertBox"></div>',
 
+            // INTERACTIVE MOBILE-FRIENDLY CROP & ROTATE VIEW
+            '        <div class="d-none mb-3 border rounded p-3 bg-light" id="vcsCropPane">',
+            '          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">',
+            '            <div>',
+            '              <h6 class="fw-bold mb-0"><i class="ri-crop-line me-1 text-primary"></i>Crop &amp; Straighten <span id="vcsCropSideLabel" class="badge bg-primary ms-1">Side 1</span></h6>',
+            '              <small class="text-muted fs-11">Drag corners to fit just the card, or rotate any angle.</small>',
+            '            </div>',
+            '            <div class="d-flex flex-wrap gap-2">',
+            '              <button type="button" class="btn btn-outline-secondary btn-sm" id="vcsCropRotLeft"><i class="ri-anticlockwise-line me-1"></i>-90&deg;</button>',
+            '              <button type="button" class="btn btn-outline-secondary btn-sm" id="vcsCropRotRight"><i class="ri-clockwise-line me-1"></i>+90&deg;</button>',
+            '              <button type="button" class="btn btn-outline-secondary btn-sm" id="vcsCropResetBox">Full</button>',
+            '            </div>',
+            '          </div>',
+            '          <div class="vcs-crop-stage mb-2" id="vcsCropStage">',
+            '            <div class="vcs-crop-wrap" id="vcsCropWrap">',
+            '              <canvas id="vcsCropCanvas"></canvas>',
+            '              <div class="vcs-crop-box" id="vcsCropBox">',
+            '                <div class="vcs-crop-handle" data-dir="nw"></div>',
+            '                <div class="vcs-crop-handle" data-dir="ne"></div>',
+            '                <div class="vcs-crop-handle" data-dir="sw"></div>',
+            '                <div class="vcs-crop-handle" data-dir="se"></div>',
+            '              </div>',
+            '            </div>',
+            '          </div>',
+            '          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">',
+            '            <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width:340px;">',
+            '              <label class="fs-12 fw-semibold mb-0 text-nowrap" for="vcsCropTilt">Tilt: <span id="vcsCropTiltVal">0&deg;</span></label>',
+            '              <input type="range" class="form-range flex-grow-1" id="vcsCropTilt" min="-45" max="45" step="1" value="0">',
+            '            </div>',
+            '            <div class="d-flex gap-2 ms-auto">',
+            '              <button type="button" class="btn btn-light btn-sm" id="vcsCropCancelBtn">Use Full Photo</button>',
+            '              <button type="button" class="btn btn-success btn-sm" id="vcsCropApplyBtn"><i class="ri-check-line me-1"></i>Apply Crop</button>',
+            '            </div>',
+            '          </div>',
+            '        </div>',
+
             // SINGLE CARD (TWO-SIDED) VIEW
             '        <div class="row g-3" id="vcsSinglePane">',
             '          <div class="col-xl-4 col-lg-5">',
@@ -160,64 +207,69 @@
             '              <div class="vcs-card-guide d-none" id="vcsCardGuide"></div>',
             '              <div class="vcs-card-guide-label d-none" id="vcsCardGuideLabel">Align visiting card inside the frame</div>',
             '            </div>',
+            '            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2" id="vcsSingleScanBar">',
+            '              <button type="button" class="btn btn-primary w-100 d-none fw-semibold" id="vcsRescanBtn">',
+            '                <i class="ri-qr-scan-2-line me-1"></i>Scan Card',
+            '              </button>',
+            '              <button type="button" class="btn btn-sm btn-outline-secondary w-100 d-none" id="vcsSwapSidesBtn" title="Swap Side 1 and Side 2">',
+            '                <i class="ri-arrow-left-right-line me-1"></i>Swap Side 1 &amp; Side 2',
+            '              </button>',
+            '            </div>',
             '            <div class="row g-2 mb-2">',
-            '              <div class="col-sm-6">',
+            '              <div class="col-6 col-sm-6">',
             '                <div class="vcs-side-card">',
             '                  <div class="d-flex align-items-center justify-content-between gap-1 mb-2">',
             '                    <span class="badge bg-primary">Side 1 (Front)</span>',
             '                    <div class="d-flex gap-1">',
-            '                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1 vcs-side-camera" data-side="1" title="Camera for Side 1"><i class="ri-camera-line"></i></button>',
-            '                      <label class="btn btn-outline-secondary btn-sm py-0 px-2 mb-0" for="vcsSide1Input" title="Upload Side 1">Upload</label>',
-            '                      <input type="file" id="vcsSide1Input" accept="image/*" class="d-none">',
+            '                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1 d-none vcs-side-crop" id="vcsCrop1Btn" data-side="1" title="Crop Side 1"><i class="ri-crop-line"></i></button>',
             '                      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 d-none vcs-side-rotate" id="vcsRotate1Btn" data-side="1" title="Rotate Side 1 90&deg;"><i class="ri-refresh-line"></i></button>',
             '                      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 d-none vcs-side-clear" id="vcsClear1Btn" data-side="1" title="Clear Side 1">&times;</button>',
             '                    </div>',
             '                  </div>',
+            '                  <div class="vcs-side-actions-bar">',
+            '                    <label class="btn btn-primary btn-sm flex-fill mb-0" for="vcsSide1CameraInput" title="Take Front Photo"><i class="ri-camera-fill me-1"></i>Camera</label>',
+            '                    <label class="btn btn-outline-secondary btn-sm flex-fill mb-0" for="vcsSide1Input" title="Upload Front Photo"><i class="ri-upload-2-line me-1"></i>Upload</label>',
+            '                    <input type="file" id="vcsSide1CameraInput" accept="image/*" capture="environment" class="d-none">',
+            '                    <input type="file" id="vcsSide1Input" accept="image/*" class="d-none">',
+            '                  </div>',
             '                  <div class="vcs-preview-box vcs-preview-sm" id="vcsPreviewBox1">',
             '                    <div class="vcs-placeholder" id="vcsPlaceholder">',
-            '                      <i class="ri-contacts-book-2-line fs-2 d-block mb-1"></i>',
-            '                      <div class="fw-semibold fs-12">Side 1 (Front)</div>',
-            '                      <small class="d-block mt-1 fs-11">Upload, drag &amp; drop, or capture front side. Any angle works.</small>',
+            '                      <i class="ri-contacts-book-2-line fs-3 d-block mb-1"></i>',
+            '                      <div class="fw-semibold fs-12">Front Side</div>',
+            '                      <small class="d-block fs-11">Tap Camera or Upload</small>',
             '                    </div>',
             '                    <canvas id="vcsCanvas" class="d-none"></canvas>',
             '                  </div>',
             '                </div>',
             '              </div>',
-            '              <div class="col-sm-6">',
+            '              <div class="col-6 col-sm-6">',
             '                <div class="vcs-side-card">',
             '                  <div class="d-flex align-items-center justify-content-between gap-1 mb-2">',
             '                    <span class="badge bg-secondary">Side 2 (Back)</span>',
             '                    <div class="d-flex gap-1">',
-            '                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1 vcs-side-camera" data-side="2" title="Camera for Side 2"><i class="ri-camera-line"></i></button>',
-            '                      <label class="btn btn-outline-secondary btn-sm py-0 px-2 mb-0" for="vcsSide2Input" title="Upload Side 2">Upload</label>',
-            '                      <input type="file" id="vcsSide2Input" accept="image/*" class="d-none">',
-            '                      <input type="file" id="vcsSide2CameraInput" accept="image/*" capture="environment" class="d-none">',
+            '                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1 d-none vcs-side-crop" id="vcsCrop2Btn" data-side="2" title="Crop Side 2"><i class="ri-crop-line"></i></button>',
             '                      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 d-none vcs-side-rotate" id="vcsRotate2Btn" data-side="2" title="Rotate Side 2 90&deg;"><i class="ri-refresh-line"></i></button>',
             '                      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 d-none vcs-side-clear" id="vcsClear2Btn" data-side="2" title="Clear Side 2">&times;</button>',
             '                    </div>',
             '                  </div>',
+            '                  <div class="vcs-side-actions-bar">',
+            '                    <label class="btn btn-outline-primary btn-sm flex-fill mb-0" for="vcsSide2CameraInput" title="Take Back Photo"><i class="ri-camera-fill me-1"></i>Camera</label>',
+            '                    <label class="btn btn-outline-secondary btn-sm flex-fill mb-0" for="vcsSide2Input" title="Upload Back Photo"><i class="ri-upload-2-line me-1"></i>Upload</label>',
+            '                    <input type="file" id="vcsSide2CameraInput" accept="image/*" capture="environment" class="d-none">',
+            '                    <input type="file" id="vcsSide2Input" accept="image/*" class="d-none">',
+            '                  </div>',
             '                  <div class="vcs-preview-box vcs-preview-sm" id="vcsPreviewBox2">',
             '                    <div class="vcs-placeholder" id="vcsPlaceholder2">',
-            '                      <i class="ri-flip-horizontal-2-line fs-2 d-block mb-1"></i>',
-            '                      <div class="fw-semibold fs-12">Side 2 (Back &bull; Optional)</div>',
-            '                      <small class="d-block mt-1 fs-11">Upload or capture the back side to combine details from both sides.</small>',
+            '                      <i class="ri-flip-horizontal-2-line fs-3 d-block mb-1"></i>',
+            '                      <div class="fw-semibold fs-12">Back (Optional)</div>',
+            '                      <small class="d-block fs-11">Tap Camera or Upload</small>',
             '                    </div>',
             '                    <canvas id="vcsCanvas2" class="d-none"></canvas>',
             '                  </div>',
             '                </div>',
             '              </div>',
             '            </div>',
-            '            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">',
-            '              <div id="vcsSingleVerifySummary" class="fs-12"></div>',
-            '              <div class="d-flex gap-1">',
-            '                <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="vcsSwapSidesBtn" title="Swap Side 1 and Side 2">',
-            '                  <i class="ri-arrow-left-right-line me-1"></i>Swap Sides',
-            '                </button>',
-            '                <button type="button" class="btn btn-sm btn-outline-primary d-none" id="vcsRescanBtn">',
-            '                  <i class="ri-qr-scan-2-line me-1"></i>Re-scan Card(s)',
-            '                </button>',
-            '              </div>',
-            '            </div>',
+            '            <div id="vcsSingleVerifySummary" class="fs-12 mb-2"></div>',
             '            <div class="border rounded p-2 bg-light-subtle d-none" id="vcsSingleVerifyDetails"></div>',
             '          </div>',
             '          <div class="col-xl-8 col-lg-7">',
@@ -465,8 +517,83 @@
         $('#vcsStartCameraBtn').removeClass('d-none');
     }
 
+    function isMobileBrowser() {
+        return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')
+            || (window.innerWidth && window.innerWidth < 768 && navigator.maxTouchPoints > 0);
+    }
+
     /**
-     * Start browser webcam via getUserMedia for Side 1 or Side 2.
+     * Downscale huge mobile camera photos immediately (<= 1500px) so RAM & CPU stay fast and never hang.
+     */
+    function downscaleSourceToCanvas(src, maxDim) {
+        var sw = src.videoWidth || src.naturalWidth || src.width || 0;
+        var sh = src.videoHeight || src.naturalHeight || src.height || 0;
+        if (!sw || !sh) { return null; }
+        var limit = maxDim || (isMobileBrowser() ? 1400 : 1650);
+        var scale = Math.min(1, limit / Math.max(sw, sh));
+        var w = Math.max(1, Math.round(sw * scale));
+        var h = Math.max(1, Math.round(sh * scale));
+        var c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(src, 0, 0, w, h);
+        return c;
+    }
+
+    function loadScaledFileCanvas(file, onDone, onFail) {
+        var limit = isMobileBrowser() ? 1400 : 1650;
+        if (window.createImageBitmap) {
+            createImageBitmap(file).then(function (bitmap) {
+                var scaled = downscaleSourceToCanvas(bitmap, limit);
+                if (typeof bitmap.close === 'function') { bitmap.close(); }
+                if (scaled) { onDone(scaled); }
+                else if (onFail) { onFail(); }
+            }).catch(function () {
+                loadViaObjectUrl();
+            });
+            return;
+        }
+        loadViaObjectUrl();
+
+        function loadViaObjectUrl() {
+            var urlApi = window.URL || window.webkitURL;
+            if (urlApi && typeof urlApi.createObjectURL === 'function') {
+                var objUrl = urlApi.createObjectURL(file);
+                var img = new Image();
+                img.onload = function () {
+                    var scaled = downscaleSourceToCanvas(img, limit);
+                    urlApi.revokeObjectURL(objUrl);
+                    if (scaled) { onDone(scaled); }
+                    else if (onFail) { onFail(); }
+                };
+                img.onerror = function () {
+                    urlApi.revokeObjectURL(objUrl);
+                    if (onFail) { onFail(); }
+                };
+                img.src = objUrl;
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                var img2 = new Image();
+                img2.onload = function () {
+                    var scaled = downscaleSourceToCanvas(img2, limit);
+                    if (scaled) { onDone(scaled); }
+                    else if (onFail) { onFail(); }
+                };
+                img2.onerror = function () { if (onFail) { onFail(); } };
+                img2.src = ev.target.result;
+            };
+            reader.onerror = function () { if (onFail) { onFail(); } };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    /**
+     * Start browser webcam via getUserMedia for Side 1 or Side 2 (native camera on mobile).
      */
     function startCamera(targetSide) {
         if (targetSide === 1 || targetSide === 2) {
@@ -475,9 +602,9 @@
             state.cameraTargetSide = state.cameraTargetSide || 1;
         }
         showAlert('');
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            showAlert('Opening phone camera for Side ' + state.cameraTargetSide + '... (Tip: tap "Upload Card(s)" to pick multiple photos from gallery.)', 'info');
-            $(state.cameraTargetSide === 2 ? '#vcsSide2CameraInput' : '#vcsCameraInput').trigger('click');
+        var camSelector = state.cameraTargetSide === 2 ? '#vcsSide2CameraInput' : '#vcsSide1CameraInput';
+        if (isMobileBrowser() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            $(camSelector).trigger('click');
             return;
         }
 
@@ -487,7 +614,7 @@
             audio: false,
             video: {
                 facingMode: { ideal: state.facingMode },
-                width: { ideal: 1920 },
+                width: { ideal: 1600 },
                 height: { ideal: 1080 }
             }
         };
@@ -502,9 +629,8 @@
             $('#vcsCaptureBtn').html('<i class="ri-camera-lens-line me-1"></i>Capture Side ' + state.cameraTargetSide);
             $('#vcsCameraStage, #vcsVideo, #vcsCardGuide, #vcsCardGuideLabel, #vcsCaptureBtn, #vcsStopCameraBtn, #vcsSwitchCameraBtn').removeClass('d-none');
             $('#vcsStartCameraBtn').addClass('d-none');
-        }).catch(function (err) {
-            var reason = (err && err.message) ? err.message : 'Camera permission denied.';
-            showAlert('Could not start camera: ' + reason + ' You can still use "Upload".', 'warning');
+        }).catch(function () {
+            $(camSelector).trigger('click');
         });
     }
 
@@ -576,9 +702,9 @@
     }
 
     function renderPreviewCanvas() {
-        var c1 = renderSingleSideCanvas(state.sourceImage, state.rotation, 'vcsCanvas', 'vcsPlaceholder', '#vcsRotateBtn, #vcsRotate1Btn, #vcsClear1Btn');
+        var c1 = renderSingleSideCanvas(state.sourceImage, state.rotation, 'vcsCanvas', 'vcsPlaceholder', '#vcsRotateBtn, #vcsRotate1Btn, #vcsClear1Btn, #vcsCrop1Btn');
         var hasSide2 = Boolean(state.side2 && state.side2.sourceImage);
-        renderSingleSideCanvas(hasSide2 ? state.side2.sourceImage : null, hasSide2 ? state.side2.rotation : 0, 'vcsCanvas2', 'vcsPlaceholder2', '#vcsRotate2Btn, #vcsClear2Btn');
+        renderSingleSideCanvas(hasSide2 ? state.side2.sourceImage : null, hasSide2 ? state.side2.rotation : 0, 'vcsCanvas2', 'vcsPlaceholder2', '#vcsRotate2Btn, #vcsClear2Btn, #vcsCrop2Btn');
 
         var activeCard = findCardById(state.activeCardId);
         var hasSide1Scanned = Boolean(activeCard && activeCard.rawText);
@@ -622,11 +748,12 @@
     function buildOcrCanvas(sourceCanvas, mode) {
         var w = sourceCanvas.width;
         var h = sourceCanvas.height;
+        var maxTarget = isMobileBrowser() ? 1400 : 1900;
         var scale = 1;
-        if (w < 1400) {
-            scale = Math.min(2.5, 1400 / w);
-        } else if (w > 2400) {
-            scale = 2400 / w;
+        if (Math.max(w, h) < 1200) {
+            scale = Math.min(2.0, 1200 / Math.max(w, h));
+        } else if (Math.max(w, h) > maxTarget) {
+            scale = maxTarget / Math.max(w, h);
         }
 
         var pad = 24;
@@ -1063,14 +1190,14 @@
                 if (parsed.email && parsed.mobile && conf >= 65) {
                     deferred.resolve(best);
                 } else {
-                    next();
+                    setTimeout(next, 15);
                 }
             }, function () {
-                next();
+                setTimeout(next, 15);
             });
         }
 
-        next();
+        setTimeout(next, 10);
         return deferred.promise();
     }
 
@@ -3151,25 +3278,79 @@
         }
     }
 
+    var cropState = {
+        sideNum: 1,
+        fileName: '',
+        rawSource: null,
+        baseRot: 0,
+        tilt: 0,
+        box: { x: 0.06, y: 0.06, w: 0.88, h: 0.88 },
+        dragMode: null,
+        startX: 0,
+        startY: 0,
+        startBox: null
+    };
+
+    function drawCropStageCanvas() {
+        var canvas = $('#vcsCropCanvas').get(0);
+        if (!canvas || !cropState.rawSource) { return; }
+        var totalAngle = cropState.baseRot + cropState.tilt;
+        renderSourceAtAngle(cropState.rawSource, totalAngle, canvas, '#0f172a');
+        syncCropBoxDom();
+    }
+
+    function syncCropBoxDom() {
+        var $box = $('#vcsCropBox');
+        var b = cropState.box;
+        $box.css({
+            left: (b.x * 100).toFixed(2) + '%',
+            top: (b.y * 100).toFixed(2) + '%',
+            width: (b.w * 100).toFixed(2) + '%',
+            height: (b.h * 100).toFixed(2) + '%'
+        });
+    }
+
+    function openCropper(sideNum, fileName, rawSrc, initRot) {
+        cropState.sideNum = sideNum === 2 ? 2 : 1;
+        cropState.fileName = fileName || ('Side ' + cropState.sideNum);
+        cropState.rawSource = downscaleSourceToCanvas(rawSrc, 1400) || rawSrc;
+        cropState.baseRot = ((initRot || 0) % 360 + 360) % 360;
+        cropState.tilt = 0;
+        cropState.box = { x: 0.05, y: 0.08, w: 0.90, h: 0.84 };
+        $('#vcsCropSideLabel').text(cropState.sideNum === 2 ? 'Side 2 (Back)' : 'Side 1 (Front)');
+        $('#vcsCropTilt').val(0);
+        $('#vcsCropTiltVal').text('0\u00b0');
+        $('#vcsSinglePane, #vcsBatchPane').addClass('d-none');
+        $('#vcsCropPane').removeClass('d-none');
+        drawCropStageCanvas();
+    }
+
+    function closeCropper() {
+        $('#vcsCropPane').addClass('d-none');
+        switchViewMode('single');
+    }
+
     /**
      * Load a single image File onto Side 1 or Side 2 of the active (or specified) card.
      */
-    function handleSingleSideFile(file, sideNum, targetCard) {
+    function handleSingleSideFile(file, sideNum, targetCard, openCropAfter) {
         if (!file || (file.type && !/^image\//i.test(file.type) && !/\.(jpe?g|png|webp|bmp|gif|heic)$/i.test(file.name || ''))) {
             showAlert('Please choose a valid image file (JPG, PNG, WEBP).', 'warning');
             return;
         }
         stopCamera();
-        showAlert('');
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-            var img = new Image();
-            img.onload = function () {
-                applySourceToSide(sideNum, file.name, img, targetCard);
-            };
-            img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+        showAlert('Preparing image...', 'info');
+        loadScaledFileCanvas(file, function (scaledCanvas) {
+            showAlert('');
+            if (openCropAfter && !targetCard) {
+                applySourceToSide(sideNum, file.name, scaledCanvas, null);
+                openCropper(sideNum, file.name, scaledCanvas, 0);
+            } else {
+                applySourceToSide(sideNum, file.name, scaledCanvas, targetCard);
+            }
+        }, function () {
+            showAlert('Could not read the selected image. Please try again.', 'warning');
+        });
     }
 
     /**
@@ -3194,41 +3375,34 @@
         var pending = files.length;
 
         $.each(files, function (idx, file) {
-            var reader = new FileReader();
-            reader.onload = function (ev) {
-                var img = new Image();
-                img.onload = function () {
-                    var card = createEmptyCardObj(file.name || ('Card ' + state.nextCardSeq), img, 0);
-                    state.cards[baseOffset + idx] = card;
-                    loadedCards[idx] = card;
-                    pending--;
-                    if (pending === 0) {
-                        state.cards = $.grep(state.cards, Boolean);
-                        loadedCards = $.grep(loadedCards, Boolean);
+            loadScaledFileCanvas(file, function (scaledCanvas) {
+                var card = createEmptyCardObj(file.name || ('Card ' + state.nextCardSeq), scaledCanvas, 0);
+                state.cards[baseOffset + idx] = card;
+                loadedCards[idx] = card;
+                pending--;
+                if (pending === 0) {
+                    state.cards = $.grep(state.cards, Boolean);
+                    loadedCards = $.grep(loadedCards, Boolean);
+                    updateBatchHeaderStats();
+                    if (state.cards.length > 1) {
+                        switchViewMode('batch');
+                    }
+                    processBatchQueue(loadedCards);
+                }
+            }, function () {
+                pending--;
+                if (pending === 0) {
+                    state.cards = $.grep(state.cards, Boolean);
+                    loadedCards = $.grep(loadedCards, Boolean);
+                    if (loadedCards.length) {
                         updateBatchHeaderStats();
                         if (state.cards.length > 1) {
                             switchViewMode('batch');
                         }
                         processBatchQueue(loadedCards);
                     }
-                };
-                img.onerror = function () {
-                    pending--;
-                    if (pending === 0) {
-                        state.cards = $.grep(state.cards, Boolean);
-                        loadedCards = $.grep(loadedCards, Boolean);
-                        if (loadedCards.length) {
-                            updateBatchHeaderStats();
-                            if (state.cards.length > 1) {
-                                switchViewMode('batch');
-                            }
-                            processBatchQueue(loadedCards);
-                        }
-                    }
-                };
-                img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
+                }
+            });
         });
     }
 
@@ -3250,7 +3424,8 @@
         state.activeCardId = null;
         state.isScanning = false;
         state.isBatchScanning = false;
-        $('#vcsFileInput, #vcsSide1Input, #vcsSide2Input, #vcsSide2CameraInput, #vcsCameraInput').val('');
+        $('#vcsCropPane').addClass('d-none');
+        $('#vcsFileInput, #vcsSide1Input, #vcsSide1CameraInput, #vcsSide2Input, #vcsSide2CameraInput, #vcsCameraInput').val('');
         renderPreviewCanvas();
         $('#vcsOutName, #vcsOutCompany, #vcsOutIsd, #vcsOutMobile, #vcsOutEmail, #vcsOutNotes, #vcsRawText').val('');
         $('#vcsAlternatePhones').empty().addClass('d-none');
@@ -3333,34 +3508,176 @@
                 return;
             }
             var targetSide = state.cameraTargetSide === 2 ? 2 : 1;
-            var snap = document.createElement('canvas');
-            snap.width = videoEl.videoWidth;
-            snap.height = videoEl.videoHeight;
-            snap.getContext('2d').drawImage(videoEl, 0, 0, snap.width, snap.height);
+            var snap = downscaleSourceToCanvas(videoEl, 1500);
             stopCamera();
-            applySourceToSide(targetSide, 'Camera Side ' + targetSide, snap);
+            if (snap) {
+                applySourceToSide(targetSide, 'Camera Side ' + targetSide, snap);
+                openCropper(targetSide, 'Camera Side ' + targetSide, snap, 0);
+            }
         });
 
-        // Multi-file upload & native mobile camera input
-        $modal.on('change', '#vcsFileInput, #vcsCameraInput', function () {
+        // Multi-file upload vs dedicated camera capture
+        $modal.on('change', '#vcsFileInput', function () {
             if (this.files && this.files.length) {
                 handleImageFiles(this.files);
                 $(this).val('');
             }
         });
-
-        // Dedicated Side 1 / Side 2 upload & mobile camera inputs
-        $modal.on('change', '#vcsSide1Input', function () {
+        $modal.on('change', '#vcsCameraInput', function () {
             if (this.files && this.files.length) {
-                handleSingleSideFile(this.files[0], 1);
+                handleSingleSideFile(this.files[0], state.cameraTargetSide || 1, null, true);
                 $(this).val('');
             }
         });
-        $modal.on('change', '#vcsSide2Input, #vcsSide2CameraInput', function () {
+
+        // Dedicated Side 1 / Side 2 upload & native phone camera inputs
+        $modal.on('change', '#vcsSide1Input', function () {
             if (this.files && this.files.length) {
-                handleSingleSideFile(this.files[0], 2);
+                handleSingleSideFile(this.files[0], 1, null, false);
                 $(this).val('');
             }
+        });
+        $modal.on('change', '#vcsSide1CameraInput', function () {
+            if (this.files && this.files.length) {
+                handleSingleSideFile(this.files[0], 1, null, true);
+                $(this).val('');
+            }
+        });
+        $modal.on('change', '#vcsSide2Input', function () {
+            if (this.files && this.files.length) {
+                handleSingleSideFile(this.files[0], 2, null, false);
+                $(this).val('');
+            }
+        });
+        $modal.on('change', '#vcsSide2CameraInput', function () {
+            if (this.files && this.files.length) {
+                handleSingleSideFile(this.files[0], 2, null, true);
+                $(this).val('');
+            }
+        });
+
+        // Crop / Rotate editor controls (supports both Touch & Mouse cleanly)
+        $modal.on('click', '.vcs-side-crop', function () {
+            var sideNum = ($(this).data('side') === 2 || $(this).data('side') === '2') ? 2 : 1;
+            var card = findCardById(state.activeCardId);
+            if (sideNum === 2 && state.side2 && state.side2.sourceImage) {
+                openCropper(2, (card && card.side2 && card.side2.fileName) || 'Side 2 (Back)', state.side2.sourceImage, state.side2.rotation || 0);
+            } else if (sideNum === 1 && state.sourceImage) {
+                openCropper(1, (card && card.fileName) || 'Side 1 (Front)', state.sourceImage, state.rotation || 0);
+            }
+        });
+        $modal.on('click', '#vcsCropRotLeft', function () {
+            cropState.baseRot = (cropState.baseRot + 270) % 360;
+            drawCropStageCanvas();
+        });
+        $modal.on('click', '#vcsCropRotRight', function () {
+            cropState.baseRot = (cropState.baseRot + 90) % 360;
+            drawCropStageCanvas();
+        });
+        $modal.on('input change', '#vcsCropTilt', function () {
+            cropState.tilt = parseInt($(this).val(), 10) || 0;
+            $('#vcsCropTiltVal').text(cropState.tilt + '\u00b0');
+            drawCropStageCanvas();
+        });
+        $modal.on('click', '#vcsCropResetBox', function () {
+            cropState.box = { x: 0.02, y: 0.02, w: 0.96, h: 0.96 };
+            cropState.tilt = 0;
+            $('#vcsCropTilt').val(0);
+            $('#vcsCropTiltVal').text('0\u00b0');
+            drawCropStageCanvas();
+        });
+        $modal.on('click', '#vcsCropCancelBtn', closeCropper);
+        $modal.on('click', '#vcsCropApplyBtn', function () {
+            var srcCanvas = $('#vcsCropCanvas').get(0);
+            if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) {
+                closeCropper();
+                return;
+            }
+            var b = cropState.box;
+            var sx = Math.max(0, Math.round(b.x * srcCanvas.width));
+            var sy = Math.max(0, Math.round(b.y * srcCanvas.height));
+            var sw = Math.max(40, Math.round(b.w * srcCanvas.width));
+            var sh = Math.max(40, Math.round(b.h * srcCanvas.height));
+            sw = Math.min(sw, srcCanvas.width - sx);
+            sh = Math.min(sh, srcCanvas.height - sy);
+
+            var out = document.createElement('canvas');
+            out.width = sw;
+            out.height = sh;
+            out.getContext('2d').drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+            var sideTarget = cropState.sideNum;
+            var fName = cropState.fileName;
+            closeCropper();
+            applySourceToSide(sideTarget, fName, out, null);
+        });
+
+        function getClientXY(ev) {
+            var oe = ev.originalEvent || ev;
+            if (oe.touches && oe.touches.length) {
+                return { x: oe.touches[0].clientX, y: oe.touches[0].clientY };
+            }
+            if (oe.changedTouches && oe.changedTouches.length) {
+                return { x: oe.changedTouches[0].clientX, y: oe.changedTouches[0].clientY };
+            }
+            return { x: ev.clientX, y: ev.clientY };
+        }
+
+        $modal.on('mousedown touchstart', '#vcsCropBox, .vcs-crop-handle', function (e) {
+            if ($('#vcsCropPane').hasClass('d-none')) { return; }
+            e.preventDefault();
+            e.stopPropagation();
+            var pt = getClientXY(e);
+            var dir = $(e.target).closest('.vcs-crop-handle').data('dir');
+            cropState.dragMode = dir || 'move';
+            cropState.startX = pt.x;
+            cropState.startY = pt.y;
+            cropState.startBox = $.extend({}, cropState.box);
+        });
+
+        $(document).on('mousemove.vcsCrop touchmove.vcsCrop', function (e) {
+            if (!cropState.dragMode || $('#vcsCropPane').hasClass('d-none')) { return; }
+            var wrapEl = $('#vcsCropCanvas').get(0);
+            if (!wrapEl) { return; }
+            var rect = wrapEl.getBoundingClientRect();
+            if (!rect.width || !rect.height) { return; }
+            if (e.cancelable) { e.preventDefault(); }
+            var pt = getClientXY(e);
+            var dx = (pt.x - cropState.startX) / rect.width;
+            var dy = (pt.y - cropState.startY) / rect.height;
+            var sb = cropState.startBox;
+            var minSize = 0.12;
+            var nx = sb.x, ny = sb.y, nw = sb.w, nh = sb.h;
+
+            if (cropState.dragMode === 'move') {
+                nx = Math.max(0, Math.min(1 - sb.w, sb.x + dx));
+                ny = Math.max(0, Math.min(1 - sb.h, sb.y + dy));
+            } else {
+                var dir = String(cropState.dragMode);
+                if (dir.indexOf('e') !== -1) {
+                    nw = Math.max(minSize, Math.min(1 - sb.x, sb.w + dx));
+                }
+                if (dir.indexOf('s') !== -1) {
+                    nh = Math.max(minSize, Math.min(1 - sb.y, sb.h + dy));
+                }
+                if (dir.indexOf('w') !== -1) {
+                    var maxDxW = sb.w - minSize;
+                    var clampedDx = Math.max(-sb.x, Math.min(maxDxW, dx));
+                    nx = sb.x + clampedDx;
+                    nw = sb.w - clampedDx;
+                }
+                if (dir.indexOf('n') !== -1) {
+                    var maxDyN = sb.h - minSize;
+                    var clampedDy = Math.max(-sb.y, Math.min(maxDyN, dy));
+                    ny = sb.y + clampedDy;
+                    nh = sb.h - clampedDy;
+                }
+            }
+            cropState.box = { x: nx, y: ny, w: nw, h: nh };
+            syncCropBoxDom();
+        });
+
+        $(document).on('mouseup.vcsCrop touchend.vcsCrop touchcancel.vcsCrop', function () {
+            cropState.dragMode = null;
         });
 
         // Drag and drop on Side 1, Side 2, or batch drop zone

@@ -93,7 +93,7 @@
     <script src="<?php echo base_url().'assets/js/select2.js'?>"></script>
 
     <!-- Visiting Card Scanner (jQuery) -->
-    <script src="<?php echo base_url().'assets/js/card-scanner.js?v=21'?>"></script>
+    <script src="<?php echo base_url().'assets/js/card-scanner.js?v=22'?>"></script>
 
 </body>
 
