@@ -18,6 +18,7 @@ class Guestlogin extends BaseController
         $this->services_model = new \App\Models\Services_model(); 
         $this->companies_model = new \App\Models\Companies_model();   
         $this->country_model = new \App\Models\Country_model();
+        $this->crm_model = new \App\Models\CrmOffice_model();
     }
 
     public function index()
@@ -77,14 +78,17 @@ class Guestlogin extends BaseController
     {
         $session = \Config\Services::session();
         $isGuest = $session->get('isGuest');
-        // $this->pre($isAdmin);exit;
         if(!empty($isGuest))
         {   
             $data['title'] = 'Guest Dashboard';
-           
-            /*echo $this->guestlogin_model->getLastQuery();
-            pre($data);
-            exit();*/
+            $exhibitions = $this->exhibition_model->guestaccess($session->get('exhibition'));
+            $guestId = $session->get('userid');
+            if (is_array($exhibitions)) {
+                foreach ($exhibitions as &$ex) {
+                    $ex['guest_visitors'] = $this->exhibition_model->guest_exhibition_visitor_count($ex['e_id'], $guestId);
+                }
+            }
+            $data['exhibitions'] = $exhibitions;
             $view = 'guest/guestdashboard';
             $this->guest($view,$data);
         }
@@ -136,6 +140,12 @@ class Guestlogin extends BaseController
         }
     }
 
+    private function isAssignedExhibition($session, $id)
+    {
+        $assigned = array_filter(array_map('trim', explode(',', (string)$session->get('exhibition'))));
+        return in_array((string)$id, $assigned, true);
+    }
+
     //visitor
     public function guestvisitors($id)    
     {
@@ -143,21 +153,18 @@ class Guestlogin extends BaseController
         $isGuest = $session->get('isGuest');        
         if(!empty($isGuest))
         {           
+            if (!$this->isAssignedExhibition($session, $id)) {
+                return redirect()->to(base_url().'guestdashboard');
+            }
             $data['title'] = 'View Visitor ';          
-            $exhibitonaccess = $this->exhibition_model->guestaccess($session->get('exhibition'));           
-            /*pre($exhibitonaccess);
-            echo $this->exhibition_model->getLastQuery();
-            exit();*/
+            $exhibitonaccess = $this->exhibition_model->guestaccess($id);           
             if(is_array($exhibitonaccess)):
                 $data['e'] = $exhibitonaccess[0]; 
-                $data['visitor_list'] = $this->visitor_model->getWhere(array('v_status'=>'1','visitor.e_id' =>$id,'v_addedId'=>$session->get('userid'),'v_addedBy'=>'guest'));
-                /*echo $this->visitor_model->getLastQuery();
-                pre($data);
-                exit();*/
+                $data['visitor_list'] = $this->visitor_model->getWhere(array('v_status'=>'1','visitor.e_id' =>$id,'v_addedId'=>$session->get('userid')));
                 $view = 'guest/guestvisitors';           
                 $this->guest($view,$data);
             else:
-                return redirect()->to(base_url().'guest');
+                return redirect()->to(base_url().'guestlogin');
             endif;
         }
         else
@@ -172,23 +179,22 @@ class Guestlogin extends BaseController
         $isGuest = $session->get('isGuest');        
         if(!empty($isGuest))
         {           
-            $data['title'] = 'View Visitor ';          
-            $exhibitonaccess = $this->exhibition_model->guestaccess($session->get('exhibition'));           
-            /*pre($exhibitonaccess);
-            echo $this->exhibition_model->getLastQuery();
-            exit();*/
+            if (!$this->isAssignedExhibition($session, $id)) {
+                return redirect()->to(base_url().'guestdashboard');
+            }
+            $data['title'] = 'Add Visitor';          
+            $exhibitonaccess = $this->exhibition_model->guestaccess($id);           
             if(is_array($exhibitonaccess)):
                 $data['e'] = $exhibitonaccess[0]; 
                 $data['businesscategory_list'] = $this->businesscategory_model->getWhere(array('bc_status'=>'1'));          
                 $data['services_list'] = $this->services_model->getWhere(array('s_status'=>'1'));
                 $data['country_list'] =  $this->country_model->getWhere(array()); 
-                // echo $this->visitor_model->getLastQuery();
-                // pre($data);
-                // exit();
+                $data['branches'] = $this->crm_model->getBranches(true);
+                $data['staff_list'] = $this->crm_model->getStaff(true);
                 $view = 'guest/addguestvisitor';           
                 $this->guest($view,$data);
             else:
-                return redirect()->to(base_url().'guest');
+                return redirect()->to(base_url().'guestlogin');
             endif;
         }
         else
@@ -205,6 +211,9 @@ class Guestlogin extends BaseController
 
         if(!empty($isGuest))
         {   
+            if (!$this->isAssignedExhibition($session, $id)) {
+                return redirect()->to(base_url().'guestdashboard');
+            }
             $exhibitonaccess = $this->exhibition_model->guestaccess($id);
             /*echo $this->exhibition_model->getLastQuery();
             pre($exhibitonaccess);
@@ -283,6 +292,8 @@ class Guestlogin extends BaseController
                         'bc_id'=>$category,
                         'v_chaptername'=>$record['chaptername'],
                         'v_requirement'=>$record['requirement'],
+                        'v_meet_person'=>trim((string)($record['meetperson'] ?? '')),
+                        'branch_id'=>(int)($record['branch_id'] ?? 0),
                         'v_status'=>$record['vstatus'],
                         'e_id'=>$exhibitonaccess[0]['e_id'],
                         'v_addedDate'=>date('Y-m-d'),
@@ -297,6 +308,8 @@ class Guestlogin extends BaseController
                 exit;*/
                 if($res): 
                     $data['result'] = 'success';
+                    $data['message1'] = $exhibitonaccess[0]['e_msg1'];
+                    $data['exhibition_name'] = $exhibitonaccess[0]['e_name'];
                     $json = json_encode($data);
                     echo $json;
                     exit;
@@ -313,8 +326,5 @@ class Guestlogin extends BaseController
             return redirect()->to(base_url().'/');
         }
     }
-
-
-
 }
 ?>

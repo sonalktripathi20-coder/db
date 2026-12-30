@@ -82,8 +82,20 @@ class Exhibition_model extends Model
       return $query[0]['id'];
     }  
     else{
-      return 1;
+      return 0;
     } 
+  }
+
+  public function guest_exhibition_visitor_count($e_id, $guest_id)
+  {
+    $db = \Config\Database::connect();
+    $row = $db->table('visitor')
+      ->selectCount('v_id', 'cnt')
+      ->where('e_id', $e_id)
+      ->where('v_status', '1')
+      ->where('v_addedId', $guest_id)
+      ->get()->getRowArray();
+    return $row ? (int)$row['cnt'] : 0;
   }
   
   public function exhibitiondetails()

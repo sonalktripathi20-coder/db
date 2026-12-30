@@ -84,4 +84,18 @@ abstract class BaseController extends Controller
         echo view('guesttemplates/guestlogin',$record);
     }
 
+    public function renderStaff(string $page, array $data)
+    {
+        $record['page'] = $page;
+        $record['data'] = $data;
+        echo view('stafftemplates/staff_template',$record);
+    }
+
+    public function renderStaffLogin(string $page, array $data)
+    {
+        $record['page'] = $page;
+        $record['data'] = $data;
+        echo view('stafftemplates/stafflogin',$record);
+    }
+
 }

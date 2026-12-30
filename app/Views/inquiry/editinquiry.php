@@ -116,10 +116,54 @@
                             <label class="form-label">Narration</label>
                             <input type="text" name="narration" class="form-control" placeholder="Enter Inquiry Narration" value="<?php echo $data['inq']['i_desc']?>">
                         </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">What Client Asked / Requirements Discussion</label>
+                            <textarea name="iasked" class="form-control" rows="2" placeholder="What did the client ask? Pricing, demo, product specs..."><?php echo esc($data['inq']['i_asked'] ?? ''); ?></textarea>
+                        </div>
+
+                        <?php $curBranchId = (int)($data['inq']['branch_id'] ?? 0); ?>
+                        <div class="col-md-3">
+                            <label class="form-label">Branch Asked</label>
+                            <select class="form-select" name="branch_id" id="inqBranchSelect">
+                                <option value="0">-- All / Any Branch --</option>
+                                <?php if(is_array($data['branches'] ?? null)): foreach($data['branches'] as $br): ?>
+                                    <option value="<?php echo (int)$br['b_id']; ?>" <?php echo ($curBranchId === (int)$br['b_id']) ? 'selected' : ''; ?>><?php echo esc($br['b_name'].($br['b_city'] ? ' ('.$br['b_city'].')' : '')); ?></option>
+                                <?php endforeach; endif; ?>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Assign Staff</label>
+                            <select class="form-select" name="staffid" id="inqStaffSelect">
+                                <option value="0" data-branch="0">-- Select Staff --</option>
+                                <?php if(is_array($data['staff_list'] ?? null)): foreach($data['staff_list'] as $st): ?>
+                                    <option value="<?php echo $st['st_id']; ?>" data-branch="<?php echo (int)($st['branch_id'] ?? 0); ?>" <?php echo ((int)($data['inq']['staff_id'] ?? 0) === (int)$st['st_id']) ? 'selected' : ''; ?>>
+                                        <?php echo esc($st['st_name'].($st['st_role'] ? ' ('.$st['st_role'].')' : '').(!empty($st['branch_name']) ? ' - '.$st['branch_name'] : '')); ?>
+                                    </option>
+                                <?php endforeach; endif; ?>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Next Follow-Up Date</label>
+                            <input type="date" name="followupdate" class="form-control" value="<?php echo esc($data['inq']['i_followupdate'] ?? date('Y-m-d', strtotime('+3 days'))); ?>">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Inquiry Stage (Where Reached)</label>
+                            <select class="form-select" name="ijid">
+                                <?php if(is_array($data['inquiryjourney_list'] ?? null)): foreach($data['inquiryjourney_list'] as $ij): ?>
+                                    <option value="<?php echo $ij['ij_id']; ?>" <?php echo ((int)$data['inq']['ij_id'] === (int)$ij['ij_id']) ? 'selected' : ''; ?>>
+                                        <?php echo esc($ij['ij_name']); ?>
+                                    </option>
+                                <?php endforeach; endif; ?>
+                            </select>
+                        </div>
                             
                         <div class="col-md-4">
                             <label for="inputState" class="form-label">Inquiry Status</label>
-                            <select id="inputState" class="form-select form-select-lg" name="status">
+                            <select id="inputState" class="form-select" name="status">
                                 <option value="1" <?php if ($data['inq']['i_status']=='1'): ?>selected<?php endif ?>>Active</option>
                                 <option value="0" <?php if ($data['inq']['i_status']=='0'): ?>selected<?php endif ?>>De-active</option>
                             </select>
@@ -135,4 +179,36 @@
         </div>                
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var branchSel = document.getElementById('inqBranchSelect');
+    var staffSel = document.getElementById('inqStaffSelect');
+    if (!branchSel || !staffSel) return;
+    var allOpts = Array.prototype.slice.call(staffSel.options).slice(1).map(function (o) {
+        return { value: o.value, text: o.text, branch: parseInt(o.getAttribute('data-branch') || '0', 10) };
+    });
+    function filterInqStaff() {
+        var bId = parseInt(branchSel.value || '0', 10);
+        var cur = staffSel.value;
+        staffSel.innerHTML = '';
+        var defOpt = document.createElement('option');
+        defOpt.value = '0';
+        var matched = allOpts.filter(function (item) {
+            return bId === 0 || item.branch === bId;
+        });
+        defOpt.text = (bId > 0 && matched.length === 0) ? '-- No staff assigned to this branch --' : '-- Select Staff --';
+        staffSel.appendChild(defOpt);
+        matched.forEach(function (item) {
+            var opt = document.createElement('option');
+            opt.value = item.value;
+            opt.text = item.text;
+            opt.setAttribute('data-branch', String(item.branch));
+            if (item.value === cur) opt.selected = true;
+            staffSel.appendChild(opt);
+        });
+    }
+    branchSel.addEventListener('change', filterInqStaff);
+    if (parseInt(branchSel.value || '0', 10) > 0) filterInqStaff();
+});
+</script>
 

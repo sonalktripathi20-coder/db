@@ -62,6 +62,19 @@ $routes->post('/insertvisitor/(:any)','Visitor::insertvisitor/$1');
 $routes->get('/editvisitor/(:any)', 'Visitor::editvisitor/$1');
 $routes->post('/updatevisitor/(:any)','Visitor::updatevisitor/$1');
 $routes->get('/trashvisitor/(:any)','Visitor::trashvisitor/$1');
+$routes->match(['get','post'],'/checkduplicate/(:any)','Visitor::checkduplicate/$1');
+
+// Public Self-Service Stall QR Check-In
+$routes->get('/checkin/(:num)','Checkin::index/$1');
+$routes->post('/checkin/(:num)','Checkin::submit/$1');
+
+// Public Third-Party Visitor QR Check-In (No Login Required)
+$routes->get('/branchvisitor','BranchVisitor::index');
+$routes->post('/branchvisitor','BranchVisitor::submit');
+$routes->get('/branchvisitor/(:num)','BranchVisitor::index/$1');
+$routes->post('/branchvisitor/(:num)','BranchVisitor::submit/$1');
+$routes->get('/branchcheckin/(:num)','BranchVisitor::index/$1');
+$routes->post('/branchcheckin/(:num)','BranchVisitor::submit/$1');
 
 // routes for InquirySource
 $routes->get('/inquirysource','Inquirysource::index');
@@ -101,8 +114,56 @@ $routes->get('/guestvisitors/(:any)','Guestlogin::guestvisitors/$1');
 $routes->get('/addguestvisitor/(:any)','Guestlogin::addguestvisitor/$1');
 $routes->post('/insertguestvisitor/(:any)','Guestlogin::insertguestvisitor/$1');
 
+// Staff Portal (Individual Staff Member Login to Add Visitors, View Appointments & Tasks)
+$routes->get('/stafflogin','StaffPortal::index');
+$routes->post('/stafflogin/auth','StaffPortal::authenticate');
+$routes->get('/stafflogout','StaffPortal::logout');
+$routes->get('/staffdashboard','StaffPortal::dashboard');
+$routes->get('/staffvisitors','StaffPortal::visitors');
+$routes->post('/staffvisitors/save','StaffPortal::saveVisitor');
+$routes->get('/staffexhibitions','StaffPortal::exhibitions');
+$routes->get('/staffexhibitions/status/(:num)/(:alpha)','StaffPortal::markExhibitionAttendance/$1/$2');
+$routes->get('/staffaddvisitor/(:num)','StaffPortal::addExhibitionVisitor/$1');
+$routes->post('/staffinsertvisitor/(:num)','StaffPortal::insertExhibitionVisitor/$1');
+$routes->get('/staffviewvisitors/(:num)','StaffPortal::viewExhibitionVisitors/$1');
+$routes->get('/staffappointments','StaffPortal::appointments');
+$routes->get('/staffappointments/status/(:num)/(:alpha)','StaffPortal::setAppointmentStatus/$1/$2');
+$routes->get('/stafftasks','StaffPortal::tasks');
+$routes->get('/stafftasks/status/(:num)/(:alpha)','StaffPortal::setTaskStatus/$1/$2');
+$routes->get('/stafffollowups','StaffPortal::followups');
+
 //report
 $routes->get('/exhibitionsreport','Reports::exhibitionsreport');
 $routes->get('/viewvisitorsreport/(:any)','Reports::viewvisitorsreport/$1');
 $routes->get('/inquiryreport/(:any)/(:any)/(:any)','Reports::inquiryreport/$1/$2/$3');
+
+// Office Visits, CRM Staff, Branches, Appointments (Google Calendar), Tasks & Follow-Ups
+$routes->get('/visitorqr','Office::visitorQr');
+$routes->get('/branches','Office::branches');
+$routes->post('/branches/save','Office::saveBranch');
+$routes->get('/branches/toggle/(:num)','Office::toggleBranch/$1');
+
+$routes->get('/staff','Office::staff');
+$routes->post('/staff/save','Office::saveStaff');
+$routes->get('/staff/toggle/(:num)','Office::toggleStaff/$1');
+
+$routes->get('/officevisits','Office::visits');
+$routes->post('/officevisits/save','Office::saveVisit');
+
+$routes->get('/appointments','Office::appointments');
+$routes->post('/appointments/save','Office::saveAppointment');
+$routes->get('/appointments/status/(:num)/(:alpha)','Office::setAppointmentStatus/$1/$2');
+$routes->post('/appointments/reminded/(:num)','Office::markAppointmentReminded/$1');
+$routes->get('/appointments/ics/(:num)','Office::appointmentIcs/$1');
+
+$routes->get('/tasks','Office::tasks');
+$routes->post('/tasks/save','Office::saveTask');
+$routes->get('/tasks/status/(:num)/(:alpha)','Office::setTaskStatus/$1/$2');
+$routes->post('/tasks/reminded/(:num)','Office::markTaskReminded/$1');
+
+$routes->get('/followups','Office::followups');
+$routes->get('/exhibitionstaff','Office::exhibitionStaff');
+$routes->post('/exhibitionstaff/save','Office::saveExhibitionStaff');
+$routes->get('/exhibitionstaff/status/(:num)/(:alpha)','Office::setExhibitionStaffStatus/$1/$2');
+$routes->get('/exhibitionstaff/delete/(:num)','Office::deleteExhibitionStaff/$1');
 

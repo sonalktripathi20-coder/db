@@ -1,14 +1,63 @@
 <!-- Footer Start -->
-        <footer class="footer mt-auto py-3 bg-white text-center">
+        <footer class="footer mt-auto py-3 bg-white text-center border-top">
+            <style>
+                .ds-corp-footer {
+                    display: inline-flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 6px;
+                    font-size: 13px;
+                    color: #64748b;
+                }
+                .ds-corp-brand {
+                    position: relative;
+                    display: inline-flex;
+                    align-items: center;
+                    vertical-align: middle;
+                    gap: 6px;
+                    font-weight: 600;
+                    color: #2563eb;
+                    letter-spacing: 0.2px;
+                    text-decoration: none;
+                    cursor: pointer;
+                    padding-bottom: 1px;
+                }
+                .ds-corp-logo {
+                    height: 20px;
+                    width: auto;
+                    display: inline-block;
+                    vertical-align: middle;
+                    transition: transform 0.25s ease;
+                }
+                .ds-corp-brand:hover .ds-corp-logo {
+                    transform: scale(1.1);
+                }
+                .ds-corp-brand::after {
+                    content: "";
+                    position: absolute;
+                    left: 0;
+                    bottom: 0;
+                    width: 100%;
+                    height: 1.5px;
+                    background-color: #2563eb;
+                    transform: scaleX(0);
+                    transform-origin: left center;
+                    transition: transform 0.25s ease;
+                }
+                .ds-corp-brand:hover::after {
+                    transform: scaleX(1);
+                }
+            </style>
             <div class="container">
-                <span class="text-muted"> Copyright © <span id="year"></span> <a
-                        href="https://www.3solutions.co.in/" class="text-dark fw-semibold">3 Solutions</a>.
-                    Designed with <span class="bi bi-heart-fill text-danger"></span> by <a href="https://www.3solutions.co.in/">
-                        <span class="fw-semibold text-primary">3 Solutions</span>
-                    </a> All
-                    rights
-                    reserved
-                </span>
+                <div class="ds-corp-footer">
+                    <span>Copyright &copy; <span id="year"><?php echo date('Y'); ?></span></span>
+                    <span class="text-muted mx-1">|</span>
+                    <span>Designed by</span>
+                    <a href="https://www.drishyasolutions.com/" target="_blank" rel="noopener noreferrer" class="ds-corp-brand"><img src="<?php echo base_url().'assets/images/brand-logos/profile.png'?>" alt="Drishya Solutions" class="ds-corp-logo"><span>Drishya Solutions</span></a>
+                    <span class="text-muted mx-1">&bull;</span>
+                    <span>All rights reserved.</span>
+                </div>
             </div>
         </footer>
         <!-- Footer End -->
@@ -94,6 +143,8 @@
 
     <!-- Visiting Card Scanner (jQuery) -->
     <script src="<?php echo base_url().'assets/js/card-scanner.js?v=22'?>"></script>
+    <script src="<?php echo base_url().'assets/js/qrcode.min.js'?>"></script>
+    <script src="<?php echo base_url().'assets/js/crm-enhancements.js?v=2'?>"></script>
 
 </body>
 

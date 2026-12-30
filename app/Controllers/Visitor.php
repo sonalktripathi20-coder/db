@@ -11,13 +11,28 @@
         {
             // Do Not Edit This Line
             parent::initController($request, $response, $logger);
-            $this->visitor_model = new \App\Models\Visitor_model();  
-            $this->businesscategory_model = new \App\Models\BusinessCategory_model();     
-            $this->exhibition_model = new \App\Models\Exhibition_model();
-            $this->services_model = new \App\Models\Services_model(); 
-            $this->companies_model = new \App\Models\Companies_model();   
-            $this->country_model = new \App\Models\Country_model();          
+        $this->visitor_model = new \App\Models\Visitor_model();  
+        $this->businesscategory_model = new \App\Models\BusinessCategory_model();     
+        $this->exhibition_model = new \App\Models\Exhibition_model();
+        $this->services_model = new \App\Models\Services_model(); 
+        $this->companies_model = new \App\Models\Companies_model();   
+        $this->country_model = new \App\Models\Country_model();
+        $this->crm_model = new \App\Models\CrmOffice_model();
+    }
+
+    public function checkduplicate($id)
+    {
+        $session = \Config\Services::session();
+        if (empty($session->get('isAdmin')) && empty($session->get('isGuest'))) {
+            return $this->response->setJSON(['duplicate' => false]);
         }
+        $mobile = $this->request->getPost('mobile') ?? $this->request->getGet('mobile');
+        $match = $this->visitor_model->find_duplicate_mobile($id, $mobile);
+        return $this->response->setJSON([
+            'duplicate' => !empty($match),
+            'visitor' => $match
+        ]);
+    }
 
         public function index()
         {
@@ -91,7 +106,9 @@
                     $data['e'] = $exhibition[0];
                     $data['businesscategory_list'] = $this->businesscategory_model->getWhere(array('bc_status'=>'1'));          
                     $data['services_list'] = $this->services_model->getWhere(array('s_status'=>'1'));
-                    $data['country_list'] =  $this->country_model->getWhere(array());     
+                    $data['country_list'] =  $this->country_model->getWhere(array());
+                    $data['branches'] = $this->crm_model->getBranches(true);
+                    $data['staff_list'] = $this->crm_model->getStaff(true);
                     /*echo $this->staffdocument_model->getLastQuery();
                     pre($data);
                     exit;*/
@@ -121,7 +138,7 @@
                 */
                 $record = $this->request->getPost();
               
-                if($record['bcid'] == 'Others')
+                if(($record['bcid'] ?? '') == 'Others')
                 {
                     $rules = [
                     'name' => 'required|trim',
@@ -169,7 +186,7 @@
                         }   
                         $servicesname = implode(" , ",$services_name);
                     }
-                    if($record['bcid'] == 'Others')
+                    if(($record['bcid'] ?? '') == 'Others')
                     {
                         $insertbusinesscategorydata = array(    
                         'bc_name'=>$record['others'],
@@ -178,7 +195,7 @@
                       $category = $this->businesscategory_model->businesscategoryinsert($insertbusinesscategorydata);
                     }
                     else{
-                        $category = $record['bcid'];
+                        $category = $record['bcid'] ?? '';
                     }
                     $insertvisitorsdata = array(
                         'e_id'=>$id,
@@ -192,6 +209,8 @@
                         'bc_id'=>$category,
                         'v_chaptername'=>$record['chaptername'],
                         'v_requirement'=>$record['requirement'],
+                        'v_meet_person'=>trim((string)($record['meetperson'] ?? '')),
+                        'branch_id'=>(int)($record['branch_id'] ?? 0),
                         'v_status'=>$record['vstatus'],
                         'v_addedDate'=>date('Y-m-d'),
                         'v_addedId'=>$exhibition[0]['c_id'],
@@ -201,6 +220,8 @@
                     $res = $this->visitor_model->visitorinsert($insertvisitorsdata);
                     if($res): 
                         $data['result'] = 'success';
+                        $data['v_id'] = $res;
+                        $data['exhibition_name'] = $exhibition[0]['e_name'];
                         $data['message1'] = $exhibition[0]['e_msg1'];
                         $data['message2'] = $exhibition[0]['e_msg2'];
                         $data['message3'] = $exhibition[0]['e_msg3'];
@@ -237,7 +258,9 @@
                     $data['v'] = $visitorsdata[0];
                     $data['businesscategory_list'] = $this->businesscategory_model->getWhere(array('bc_status'=>'1'));          
                     $data['services_list'] = $this->services_model->getWhere(array('s_status'=>'1'));
-                    $data['country_list'] =  $this->country_model->getWhere(array());      
+                    $data['country_list'] =  $this->country_model->getWhere(array());
+                    $data['branches'] = $this->crm_model->getBranches(true);
+                    $data['staff_list'] = $this->crm_model->getStaff(true); 
                     /*pre($data);
                     exit();*/
                     $view = 'visitor/editvisitor';           

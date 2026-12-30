@@ -534,9 +534,28 @@ $(document).ready(function(){
 					console.log(response);
 					if(response.result == 'success')
 					{
-						alert("Visitor Details Added Successfully");
+						var vName = $.trim($("#add_visitorform input[name='name']").val()) || 'Visitor';
+						var vIsd = String($("#isdcode").val() || '91').replace(/\D/g, '');
+						var vMob = String($("#mobile").val() || '').replace(/\D/g, '');
+						var waMsg = $.trim(response.message1 || '') || ('Hello ' + vName + ', thank you for visiting our stall at ' + (response.exhibition_name || 'the exhibition') + '!');
+						var waUrl = vMob ? ('https://wa.me/' + vIsd + vMob + '?text=' + encodeURIComponent(waMsg)) : '';
 						$("#add_visitorform")[0].reset();
-						window.location.href = base_url+'viewvisitors/'+id;
+						$('#dsDupWarning').remove();
+						if (typeof window.showVisitorSavedModal === 'function') {
+							window.showVisitorSavedModal({
+								name: vName,
+								waHref: waUrl,
+								listUrl: base_url + 'viewvisitors/' + id,
+								onScanMore: function () {
+									if (window.ExpoCardScanner && typeof window.ExpoCardScanner.open === 'function') {
+										window.ExpoCardScanner.open('single');
+									}
+								}
+							});
+						} else {
+							alert("Visitor Details Added Successfully");
+							window.location.href = base_url + 'viewvisitors/' + id;
+						}
 					}
 					else if(response.result =='fail')
 					{

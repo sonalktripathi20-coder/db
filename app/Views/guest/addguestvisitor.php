@@ -146,6 +146,35 @@
 
                         <div class="col-lg-6">
                             <div class="row align-items-center">
+                                <label class="col-sm-4 col-form-label">Branch Asked</label>
+                                <div class="col-sm-8">
+                                    <select name="branch_id" id="exBranchSelect" class="form-select">
+                                        <option value="0">-- All / Any Branch --</option>
+                                        <?php if(is_array($data['branches'] ?? null)): foreach($data['branches'] as $br): ?>
+                                            <option value="<?php echo (int)$br['b_id']; ?>"><?php echo esc($br['b_name'].($br['b_city'] ? ' ('.$br['b_city'].')' : '')); ?></option>
+                                        <?php endforeach; endif; ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="row align-items-center">
+                                <label class="col-sm-4 col-form-label">Whom To Meet</label>
+                                <div class="col-sm-8">
+                                    <select id="exStaffSelect" class="form-select mb-1">
+                                        <option value="0" data-branch="0" data-name="">-- Select Branch Staff --</option>
+                                        <?php if(is_array($data['staff_list'] ?? null)): foreach($data['staff_list'] as $st): ?>
+                                            <option value="<?php echo (int)$st['st_id']; ?>" data-branch="<?php echo (int)($st['branch_id'] ?? 0); ?>" data-name="<?php echo esc($st['st_name']); ?>"><?php echo esc($st['st_name'].($st['st_role'] ? ' ('.$st['st_role'].')' : '').(!empty($st['branch_name']) ? ' - '.$st['branch_name'] : '')); ?></option>
+                                        <?php endforeach; endif; ?>
+                                    </select>
+                                    <input type="text" name="meetperson" id="exMeetPerson" class="form-control" placeholder="Or type person name">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="row align-items-center">
                                 <label class="col-sm-4 col-form-label">Requirement</label>
                                 <div class="col-sm-8">
                                     <input type="text" name="requirement" class="form-control" placeholder="Enter Visitor Requirement">
@@ -171,4 +200,41 @@
         </div>                
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var branchSel = document.getElementById('exBranchSelect');
+    var staffSel = document.getElementById('exStaffSelect');
+    var meetInput = document.getElementById('exMeetPerson');
+    if (!branchSel || !staffSel) return;
+    var allOpts = Array.prototype.slice.call(staffSel.options).slice(1).map(function (o) {
+        return { value: o.value, text: o.text, branch: parseInt(o.getAttribute('data-branch') || '0', 10), name: o.getAttribute('data-name') || '' };
+    });
+    branchSel.addEventListener('change', function () {
+        var bId = parseInt(branchSel.value || '0', 10);
+        var cur = staffSel.value;
+        staffSel.innerHTML = '';
+        var defOpt = document.createElement('option');
+        defOpt.value = '0';
+        var matched = allOpts.filter(function (item) {
+            return bId === 0 || item.branch === bId;
+        });
+        defOpt.text = (bId > 0 && matched.length === 0) ? '-- No staff assigned to this branch --' : '-- Select Branch Staff --';
+        staffSel.appendChild(defOpt);
+        matched.forEach(function (item) {
+            var opt = document.createElement('option');
+            opt.value = item.value;
+            opt.text = item.text;
+            opt.setAttribute('data-branch', String(item.branch));
+            opt.setAttribute('data-name', item.name);
+            if (item.value === cur) opt.selected = true;
+            staffSel.appendChild(opt);
+        });
+    });
+    staffSel.addEventListener('change', function () {
+        var opt = staffSel.options[staffSel.selectedIndex];
+        var sName = opt ? (opt.getAttribute('data-name') || '') : '';
+        if (meetInput && sName) meetInput.value = sName;
+    });
+});
+</script>
 

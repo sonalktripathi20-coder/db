@@ -63,9 +63,11 @@
                                                     <th>Name</th>
                                                     <th>Mobile</th>
                                                     <th>Email</th>
-                                                    <th>Narration</th>
+                                                    <th>What Was Asked / Narration</th>
+                                                    <th>Assigned Staff</th>
                                                     <th>Services</th>
-                                                    <th>Inquiry Journey</th>
+                                                    <th>Stage Reached</th>
+                                                    <th>Next Follow-Up</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -77,12 +79,14 @@
                                                 <tr>
                                                     <td><?php echo $i++?></td>                                                    
                                                     <td><?php echo date('d-m-Y',strtotime($ir['i_date']));?></td>
-                                                    <td><?php echo $ir['i_name'];?></td>
-                                                    <td><?php echo $ir['i_isdcode'].'-'.$ir['i_mobile'];?></td>
-                                                    <td><?php echo $ir['i_email'];?></td>
-                                                    <td><?php echo $ir['i_desc'];?></td>
-                                                    <td><?php echo $ir['s_name'];?></td>
-                                                    <td><?php echo $ir['ij_name'];?></td>
+                                                    <td><?php echo esc($ir['i_name']);?></td>
+                                                    <td><?php echo esc($ir['i_isdcode'].'-'.$ir['i_mobile']);?></td>
+                                                    <td><?php echo esc($ir['i_email']);?></td>
+                                                    <td><?php echo esc(($ir['i_asked'] ?? '') ?: $ir['i_desc']);?></td>
+                                                    <td><?php echo esc(($ir['st_name'] ?? '') ?: 'Unassigned');?></td>
+                                                    <td><?php echo esc($ir['s_name'] ?: '-');?></td>
+                                                    <td><span class="badge bg-primary"><?php echo esc($ir['ij_name']);?></span></td>
+                                                    <td><?php echo !empty($ir['i_followupdate']) ? date('d-m-Y', strtotime($ir['i_followupdate'])) : '-';?></td>
                                                 </tr>
                                             
                                                 <?php 

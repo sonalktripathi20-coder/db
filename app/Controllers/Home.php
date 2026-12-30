@@ -13,7 +13,9 @@ class Home extends BaseController
         parent::initController($request, $response, $logger);
         $this->admin_model = new \App\Models\Admin_model();
         $this->visitor_model = new \App\Models\Visitor_model();
-        $this->inquiry_model = new \App\Models\Inquiry_model(); 
+        $this->inquiry_model = new \App\Models\Inquiry_model();
+        $this->exhibition_model = new \App\Models\Exhibition_model();
+        $this->crm_model = new \App\Models\CrmOffice_model();
     }
 
     public function index()
@@ -69,12 +71,28 @@ class Home extends BaseController
     {
         $session = \Config\Services::session();
         $isAdmin = $session->get('isAdmin');
-        // $this->pre($isAdmin);exit;
         if(!empty($isAdmin))
         {   
             $data['title'] = 'Dashboard';
-            $data['visitors'] = $this->visitor_model->visitor_count();
-            $data['inquiry'] = $this->inquiry_model->inquiry_count();
+            $data['visitors'] = (int)$this->visitor_model->visitor_count();
+            $data['today_visitors'] = (int)$this->visitor_model->today_visitor_count();
+            $data['inquiry'] = (int)$this->inquiry_model->inquiry_count();
+            $data['exhibitions'] = (int)$this->exhibition_model->exhibitionreport();
+            $data['exhibition_stats'] = $this->visitor_model->exhibitionreport();
+            $data['category_stats'] = $this->visitor_model->category_breakdown(6);
+            $data['recent_visitors'] = $this->visitor_model->recent_visitors(6);
+
+            $exList = $this->exhibition_model->exhibitiondetails();
+            $data['latest_eid'] = (is_array($exList) && count($exList)) ? $exList[0]['e_id'] : 1;
+
+            $today = date('Y-m-d');
+            $data['office_today'] = (int)$this->crm_model->countTodayOfficeVisits();
+            $data['pending_appointments'] = (int)$this->crm_model->getPendingAppointmentsCount();
+            $data['pending_tasks'] = (int)$this->crm_model->getPendingTasksCount();
+            $data['upcoming_appointments'] = array_slice($this->crm_model->getAppointments('Scheduled'), 0, 5);
+            $data['today_office_visits'] = array_slice($this->crm_model->getOfficeVisits($today, $today), 0, 5);
+            $data['pending_tasks_list'] = array_slice($this->crm_model->getTasks('Pending'), 0, 5);
+
             $view = 'admin/dashboard';
             $this->admin($view,$data);
         }

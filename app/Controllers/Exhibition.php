@@ -13,6 +13,7 @@
             parent::initController($request, $response, $logger);
             $this->exhibition_model = new \App\Models\Exhibition_model();    
             $this->companies_model = new \App\Models\Companies_model();        
+            $this->crm_model = new \App\Models\CrmOffice_model();
         }
 
         public function index()
@@ -24,8 +25,12 @@
             {
                 $data['title'] = 'View Exhibition';
                 $data['exhibition_list'] = $this->exhibition_model->getWhere(array('e_status'=>'1'));
-                /*pre($data);
-                exit();*/
+                $allAssigns = $this->crm_model->getExhibitionStaff(0, 'all');
+                $staffMap = [];
+                foreach ($allAssigns as $as) {
+                    $staffMap[(int)$as['e_id']][] = $as;
+                }
+                $data['exhibition_staff_map'] = $staffMap;
                 $view = 'exhibition/viewexhibition';
                 $this->admin($view,$data);
             }
@@ -62,6 +67,7 @@
             {
                 $data['title'] = 'Add Exhibition';   
                 $data['companies_list'] =  $this->companies_model->getWhere(array('c_status'=>'1'));               
+                $data['staff_list'] = $this->crm_model->getStaff(true);
                 $view = 'exhibition/addexhibition';          
                 $this->admin($view,$data);             
             }
@@ -118,9 +124,17 @@
                     // $this->pre($insertproducttype);
                     // exit;
                     $res = $this->exhibition_model->exhibitioninsert($insertexhibitiondata);
-                    //  $this->pre($res);
-                    // exit();
                     if($res): 
+                        if (!empty($record['staff_ids']) && is_array($record['staff_ids'])) {
+                            $this->crm_model->syncExhibitionStaff(
+                                (int)$res,
+                                $record['staff_ids'],
+                                trim((string)($record['es_role'] ?? 'Booth Duty')),
+                                $record['sdate'],
+                                trim((string)($record['es_shift'] ?? 'Full Day')),
+                                trim((string)($record['es_notes'] ?? ''))
+                            );
+                        }
                         $data['result'] = 'success';
                         $json = json_encode($data);
                         echo $json;
@@ -153,6 +167,10 @@
                 if(is_array($exhibitiondata)):
                     $data['e'] = $exhibitiondata[0];
                     $data['companies_list'] =  $this->companies_model->getWhere(array('c_status'=>'1'));  
+                    $data['staff_list'] = $this->crm_model->getStaff(true);
+                    $assignedRows = $this->crm_model->getExhibitionStaff((int)$id, 'all');
+                    $data['assigned_staff_ids'] = array_map(function($r) { return (int)$r['staff_id']; }, $assignedRows);
+                    $data['assigned_meta'] = !empty($assignedRows) ? $assignedRows[0] : [];
                     $view = 'exhibition/editexhibition';           
                     $this->admin($view,$data);
                 else:
@@ -213,9 +231,15 @@
                         /*pre($udpatedata);
                         exit();*/                       
                         $res = $this->exhibition_model->exhibitionupdate($id,$updateexhibitiondata);
-                        /*echo $this->coursetype_model->getLASTQUERY();
-                        exit;*/
-                        if($res):                       
+                        $this->crm_model->syncExhibitionStaff(
+                            (int)$id,
+                            is_array($record['staff_ids'] ?? null) ? $record['staff_ids'] : [],
+                            trim((string)($record['es_role'] ?? 'Booth Duty')),
+                            $record['sdate'],
+                            trim((string)($record['es_shift'] ?? 'Full Day')),
+                            trim((string)($record['es_notes'] ?? ''))
+                        );
+                        if($res !== false):                       
                             $data['result'] = 'success';
                             $json = json_encode($data);
                             echo $json;

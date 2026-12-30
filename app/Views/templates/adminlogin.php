@@ -84,6 +84,10 @@
                                             <?php
                                                 echo form_close();
                                             ?>
+                                            <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between gap-2 fs-13">
+                                                <a href="<?php echo base_url().'stafflogin';?>" class="text-primary fw-semibold"><i class="ri-team-line me-1"></i>Staff Portal</a>
+                                                <a href="<?php echo base_url().'guestlogin';?>" class="text-muted"><i class="ri-user-line me-1"></i>Guest (Booth)</a>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

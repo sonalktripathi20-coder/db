@@ -67,6 +67,43 @@
         .error{
               color: red;
         }
+        [data-theme-mode="dark"] .footer.bg-white {
+            background-color: var(--custom-white, #1a1c1e) !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+            color: #94a3b8 !important;
+        }
+        [data-theme-mode="dark"] .ds-corp-footer {
+            color: #94a3b8 !important;
+        }
+        [data-theme-mode="dark"] .ds-corp-brand {
+            color: #60a5fa !important;
+        }
+        .ds-theme-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .ds-theme-toggle-btn:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+        [data-theme-mode="dark"] .ds-theme-toggle-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+        }
+        [data-theme-mode="dark"] .ds-theme-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
     </style>
 
 </head>
@@ -559,14 +596,14 @@
                 <!-- Start::header-content-right -->
                 <div class="header-content-right">
 
-
-                    <!-- Start::header-element -->
-                   
-                    <!-- End::header-element -->
-
-                    <!-- Start::header-element -->
-                   
-                    <!-- End::header-element -->
+                    <!-- Start::Dark/Light Mode Toggle -->
+                    <div class="header-element d-flex align-items-center me-2">
+                        <button type="button" id="dsThemeToggleBtn" class="ds-theme-toggle-btn" title="Switch Light / Dark Mode">
+                            <i class="ri-moon-line" id="dsThemeToggleIcon"></i>
+                            <span id="dsThemeToggleText">Dark Mode</span>
+                        </button>
+                    </div>
+                    <!-- End::Dark/Light Mode Toggle -->
 
 
                     <!-- Start::header-element -->
@@ -577,6 +614,15 @@
                         </a>
                         <!-- End::header-link|dropdown-toggle -->
                         <ul class="main-header-dropdown dropdown-menu pt-0 header-profile-dropdown dropdown-menu-end main-profile-menu" aria-labelledby="mainHeaderProfile">
+                            <?php if (!empty($session->get('isStaff')) && empty($session->get('isAdmin'))): ?>
+                            <div class="main-header-profile bg-primary menu-header-content text-fixed-white">
+                                <div class="my-auto">
+                                    <h6 class="mb-0 lh-1 text-fixed-white"><?php echo esc(strtoupper((string)$session->get('staff_name')));?></h6>
+                                    <span class="fs-11 op-7 lh-1"><?php echo esc($session->get('staff_role') ?: 'Staff Member');?></span>
+                                </div>
+                            </div>
+                            <li><a class="dropdown-item d-flex" href="<?php echo base_url().'stafflogout'?>"><i class="bx bx-log-out fs-18 me-2 op-7"></i>Sign Out</a></li>
+                            <?php else: ?>
                             <div class="main-header-profile bg-primary menu-header-content text-fixed-white">
                             <div class="my-auto">
                                 <h6 class="mb-0 lh-1 text-fixed-white"><?php echo $session->get('adminFullName');?></h6><span class="fs-11 op-7 lh-1">Admin Member</span>
@@ -586,6 +632,7 @@
                                 <i class="ri-lock-password-fill fs-18 me-2 op-7"></i>  Change Password</a></li>
 
                             <li><a class="dropdown-item d-flex" href="<?php echo base_url().'logout'?>"><i class="bx bx-log-out fs-18 me-2 op-7"></i>Sign Out</a></li>
+                            <?php endif; ?>
                         </ul>
                     </div>  
                     <!-- End::header-element -->
@@ -608,6 +655,57 @@
 
         </header>
         <!-- /app-header -->
+        <script>
+        (function () {
+            function applyDsTheme(mode) {
+                var html = document.documentElement;
+                var icon = document.getElementById('dsThemeToggleIcon');
+                var label = document.getElementById('dsThemeToggleText');
+                if (mode === 'dark') {
+                    html.setAttribute('data-theme-mode', 'dark');
+                    html.setAttribute('data-header-styles', 'dark');
+                    html.setAttribute('data-menu-styles', 'dark');
+                    localStorage.setItem('valexdarktheme', 'true');
+                    localStorage.setItem('valexHeader', 'dark');
+                    localStorage.setItem('valexMenu', 'dark');
+                    if (icon) icon.className = 'ri-sun-line text-warning';
+                    if (label) label.textContent = 'Light Mode';
+                    var darkRadio = document.getElementById('switcher-dark-theme');
+                    if (darkRadio) darkRadio.checked = true;
+                } else {
+                    html.setAttribute('data-theme-mode', 'light');
+                    html.setAttribute('data-header-styles', 'light');
+                    html.setAttribute('data-menu-styles', 'light');
+                    localStorage.removeItem('valexdarktheme');
+                    localStorage.removeItem('valexHeader');
+                    localStorage.removeItem('valexMenu');
+                    localStorage.removeItem('bodyBgRGB');
+                    localStorage.removeItem('bodylightRGB');
+                    if (icon) icon.className = 'ri-moon-line';
+                    if (label) label.textContent = 'Dark Mode';
+                    var lightRadio = document.getElementById('switcher-light-theme');
+                    if (lightRadio) lightRadio.checked = true;
+                }
+                window.dispatchEvent(new CustomEvent('ds-theme-change', { detail: { mode: mode } }));
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                var isDark = document.documentElement.getAttribute('data-theme-mode') === 'dark';
+                var icon = document.getElementById('dsThemeToggleIcon');
+                var label = document.getElementById('dsThemeToggleText');
+                if (isDark) {
+                    if (icon) icon.className = 'ri-sun-line text-warning';
+                    if (label) label.textContent = 'Light Mode';
+                }
+                var btn = document.getElementById('dsThemeToggleBtn');
+                if (btn) {
+                    btn.addEventListener('click', function () {
+                        var nowDark = document.documentElement.getAttribute('data-theme-mode') === 'dark';
+                        applyDsTheme(nowDark ? 'light' : 'dark');
+                    });
+                }
+            });
+        })();
+        </script>
 
         
 

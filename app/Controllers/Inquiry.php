@@ -17,7 +17,9 @@
             $this->inquiryremarks_model = new \App\Models\InquiryRemarks_model(); 
             $this->inquirysource_model = new \App\Models\Inquirysource_model();
             $this->inquiryjourney_model = new \App\Models\Inquiryjourney_model();
-            $this->services_model = new \App\Models\Services_model();  
+            $this->services_model = new \App\Models\Services_model();
+            $this->visitor_model = new \App\Models\Visitor_model();
+            $this->crm_model = new \App\Models\CrmOffice_model();
         }
 
         public function index()
@@ -72,7 +74,18 @@
                 $data['title'] = 'Add Inquiry';               
                 $data['inquirysource_list'] =  $this->inquirysource_model->getWhere(array('is_status'=>'1'));
                 $data['services_list'] =  $this->services_model->getWhere(array('s_status'=>'1'));
-                $data['country_list'] =  $this->country_model->getWhere(array());                              
+                $data['country_list'] =  $this->country_model->getWhere(array());
+                $data['staff_list'] = $this->crm_model->getStaff(true);
+                $data['branches'] = $this->crm_model->getBranches(true);
+                $data['inquiryjourney_list'] = $this->inquiryjourney_model->getWhere(array('ij_status'=>'1'));
+                $vid = (int)$this->request->getGet('vid');
+                $data['prefill_visitor'] = null;
+                if ($vid > 0) {
+                    $vRows = $this->visitor_model->getWhere(array('visitor.v_id' => $vid));
+                    if (is_array($vRows) && count($vRows)) {
+                        $data['prefill_visitor'] = $vRows[0];
+                    }
+                }
                 // pre($data);
                 // exit();
                 $view = 'inquiry/addinquiry';           
@@ -121,6 +134,8 @@
                       $services = implode(" , ",$record['services']);
                     }
 
+                    $followUpDate = trim((string)($record['followupdate'] ?? '')) ?: date('Y-m-d',strtotime($record['idate'].'+ 3 days'));
+                    $stageId = trim((string)($record['ijid'] ?? '')) ?: '1';
                     $insertinquirydata = array(
                         'i_date'=>$record['idate'],
                         'i_name'=>$record['iname'],
@@ -129,13 +144,16 @@
                         'i_email'=>$record['iemail'],                         
                         'i_services'=>$services, 
                         'is_id'=>$record['isid'],
+                        'staff_id'=>(int)($record['staffid'] ?? 0),
+                        'branch_id'=>(int)($record['branch_id'] ?? 0),
                         'i_reference'=>$record['references'],
                         'i_address'=>$record['address'],                         
                         'i_pincode'=>$record['pincode'],                    
                         'i_desc'=>$record['narration'],
+                        'i_asked'=>trim((string)($record['iasked'] ?? '')),
                         'i_status'=>$record['status'], 
-                        'i_followupdate'=>date('Y-m-d',strtotime($record['idate'].'+ 3 days')),                        
-                        'ij_id'=>'1',
+                        'i_followupdate'=>$followUpDate,                        
+                        'ij_id'=>$stageId,
                        );
                     /*pre($insertinquirydata);
                     exit;*/
@@ -190,7 +208,10 @@
                     $data['inq'] = $inquirydata[0];
                     $data['inquirysource_list'] =  $this->inquirysource_model->getWhere(array('is_status'=>'1'));
                     $data['services_list'] =  $this->services_model->getWhere(array('s_status'=>'1'));
-                    $data['country_list'] =  $this->country_model->getWhere(array());                 
+                    $data['country_list'] =  $this->country_model->getWhere(array());
+                    $data['staff_list'] = $this->crm_model->getStaff(true);
+                    $data['branches'] = $this->crm_model->getBranches(true);
+                    $data['inquiryjourney_list'] = $this->inquiryjourney_model->getWhere(array('ij_status'=>'1'));                 
                     // pre($data);
                     // exit();
                     $view = 'inquiry/editinquiry';           
@@ -246,6 +267,8 @@
                           $services = implode(" , ",$record['services']);                           
                         }
 
+                        $followUpDate = trim((string)($record['followupdate'] ?? '')) ?: $inquirydata[0]['i_followupdate'];
+                        $stageId = trim((string)($record['ijid'] ?? '')) ?: ($inquirydata[0]['ij_id'] ?: '1');
                         $udpateinquirydata = array(
                             'i_date'=>$record['idate'],
                             'i_name'=>$record['iname'],
@@ -254,13 +277,16 @@
                             'i_email'=>$record['iemail'],                         
                             'i_services'=>$services, 
                             'is_id'=>$record['isid'],
+                            'staff_id'=>(int)($record['staffid'] ?? $inquirydata[0]['staff_id']),
+                            'branch_id'=>(int)($record['branch_id'] ?? ($inquirydata[0]['branch_id'] ?? 0)),
                             'i_reference'=>$record['references'],
                             'i_address'=>$record['address'],                         
                             'i_pincode'=>$record['pincode'],                    
                             'i_desc'=>$record['narration'],
+                            'i_asked'=>trim((string)($record['iasked'] ?? '')),
                             'i_status'=>$record['status'], 
-                            'i_followupdate'=>date('Y-m-d',strtotime($record['idate'].'+ 3 days')),                        
-                            'ij_id'=>'1',
+                            'i_followupdate'=>$followUpDate,                        
+                            'ij_id'=>$stageId,
                             );
                             /*pre($udpateinquirydata);
                             exit(); */                      
@@ -270,9 +296,9 @@
                             if($res):
                                 $inquiryremarksupdate = array(
                                     'i_id'=>$id,     
-                                    'ij_id'=>'1',
+                                    'ij_id'=>$stageId,
                                     'ir_date'=>$record['idate'],
-                                    'ir_description'=>'Inquiry For '.$record['narration'],
+                                    'ir_description'=>'Updated Inquiry: '.($record['iasked'] ?? $record['narration']),
                                     'ir_status'=>'1',
                                 );  
                                 // pre($inquiryremarksupdate);

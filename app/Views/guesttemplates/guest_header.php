@@ -527,10 +527,10 @@
                     <div class="header-element">
                         <div class="horizontal-logo">
                             <a href="<?php echo base_url().'guestlogin';?>" class="header-logo">
-                                <img src="<?php echo base_url().'assets/images/brand-logos/Drishya Solutions1.png'?>" alt="logo" class="desktop-logo">
-                                <img src="<?php echo base_url().'assets/images/brand-logos/Drishya Solutions1.png"'?> alt="logo" class="toggle-logo">
-                                <img src="<?php echo base_url().'assets/images/brand-logos/Drishya Solutions1.png'?>g" alt="logo" class="desktop-white">
-                                <img src="<?php echo base_url().'assets/images/brand-logos/Drishya Solutions1.png'?>" alt="logo" class="toggle-white">
+                                <img src="<?php echo base_url().'assets/images/brand-logos/desktop-logo.png'?>" alt="logo" class="desktop-logo">
+                                <img src="<?php echo base_url().'assets/images/brand-logos/toggle-logo.png'?>" alt="logo" class="toggle-logo">
+                                <img src="<?php echo base_url().'assets/images/brand-logos/desktop-white.png'?>" alt="logo" class="desktop-white">
+                                <img src="<?php echo base_url().'assets/images/brand-logos/toggle-white.png'?>" alt="logo" class="toggle-white">
                             </a>
                         </div>
                     </div>
